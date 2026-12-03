@@ -42,4 +42,5 @@ uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/
 Open `output/pdf/millennium_audit_combined.pdf` and `output/web/index.html`
 in the detached render worktree. Check the numbered sections, per-problem findings and
 bibliography. Validation and provenance reports are written under `output/reports/`.
-The committed versioned PDF remains the publication snapshot. [Published audit](https://doi.org/10.5281/zenodo.22243473)
+The [publication guide](publication.md) links to the original Zenodo report and
+the checked-in PDF snapshot. Both cover the original findings F01-F14.

@@ -3,10 +3,11 @@
 ## Artifacts
 
 The audited artifact is the Zenodo zip MillenniumLean_ClayProof_20260901.zip
-(10 files plus one directory entry, 50,708 bytes), extracted unmodified to
-package/MillenniumLean/ with a SHA-256 inventory recorded in
-data/audit_report.json. The zip was neither edited nor re-packed; all
-quotations anchor to this extracted tree.
+(10 files plus one directory entry, 50,708 uncompressed bytes). The archive
+anchors the quotations and the SHA-256 inventory in `data/audit_report.json`.
+The source runner now reads the tracked working copy in
+`package/MillenniumLean/`, which carries revised module headers and Lean
+toolchain metadata.
 
 ## Kernel reproduction (independent)
 
@@ -36,7 +37,7 @@ final was then compared against the official Clay statement (the oracle in
 src/clay_statements.py, from the Clay problem PDFs) and classified:
 
 - CONDITIONAL_IMPLICATION - the type carries unproved premise binders;
-- DEFINITION_ONLY - a def of the open statement;
+- DEFINITION_ONLY - a definition of a proposition;
 - OFF_TOPIC_THEOREM - closed type, but no Clay object in it.
 
 The package's own audit.py was also executed unmodified; its committed output
@@ -45,7 +46,7 @@ reproduces.
 ## Verification of the audit itself
 
 The published audit's fifteen tests exercised the package bytes. Its initial
-quotation check matched 259 numbered lines to the original archive. The
+quotation check matched 259 excerpts to the original archive. The
 checker now includes the rebuttal findings, for 292 matches. An earlier draft
 had 51 divergences from Unicode normalization. The quote blocks were
 rebuilt programmatically from the package bytes and re-verified. The

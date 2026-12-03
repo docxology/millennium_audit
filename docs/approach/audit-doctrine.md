@@ -36,8 +36,9 @@ Four lenses, executed in order:
 
 Every layer of the audit is itself gated:
 
-1. **Artifact integrity.** The Zenodo zip extracted unmodified; SHA-256 of
-   all 11 files in data/audit_report.json.
+1. **Artifact integrity.** The original archive contains ten files and a
+   directory entry. The [recorded inventory](../../data/audit_report.json)
+   gives the SHA-256 hashes of the files.
 2. **Kernel reproduction.** Toolchain installed from the package's own pin;
    mathlib checked out at the exact manifest revision; build exit 0; axiom
    report byte-identical to the package's committed receipt
@@ -45,14 +46,15 @@ Every layer of the audit is itself gated:
 3. **Parser validation.** src/lean_parser.py re-implements the package's
    audit.py mechanics; both agree on binder lists; the package's audit.py
    was executed unmodified and reproduced its committed output.
-4. **Test gate.** 15 real-data tests (tests/test_audit.py) assert the audit
-   facts against package bytes - no mocks. Run: `.venv/bin/python -m pytest
-   tests/ -q`.
-5. **Quotation gate.** `scripts/check_quotations.py` parses every
-   line-anchored quotation in docs/audit/*.md and verifies text and line
-   number against the extracted sources: 259/259 byte-exact. The first
-   draft failed (51 divergences from Unicode normalization in F07-F14);
-   quote blocks were rebuilt programmatically from the package and
+4. **Test gate.** The original audit ran 15 real-data tests. The
+   [test guide](../../tests/README.md) gives the command and evidence inputs
+   for the maintained suite.
+5. **Quotation gate.** `scripts/check_quotations.py` verifies numbered lines
+   and eligible bare excerpts against the original archive by default. The
+   original pass matched 259 excerpts and the rebuttal pass raised that
+   count to 292. The first draft failed with 51 divergences from Unicode
+   normalization in F07-F14.
+   Quote blocks were rebuilt programmatically from the package and
    re-verified to zero. Disclosed in the audit index. The script is
    committed and re-runnable (process-lane red-team gap, fixed 2026-09-01).
 6. **Self-audit of verdicts.** Each verdict tag requires a probe actually
@@ -66,25 +68,24 @@ the official Clay statement:
 
 - **CONDITIONAL_IMPLICATION** - type carries unproved premise binders
   (Riemann: hD, corr; Yang-Mills: hc, hid; P vs NP: hq, hlb, bridge).
-- **DEFINITION_ONLY** - a def of the open statement (ns_official,
-  bsd_official). A def proves nothing; binder-closedness of a def is
-  meaningless (the package's own audit calls these "CLOSED" - the F09
-  category error).
+- **DEFINITION_ONLY** - a proposition defined by `ns_official` or
+  `bsd_official`. A proof would require an inhabitant of the proposition.
 - **OFF_TOPIC_THEOREM** - closed type, but no Clay object in it
   (hodge_kunneth: list arithmetic).
 
-Two cross-checks discipline the scheme: (a) the package's own audit.py
-concedes CONDITIONAL for the same four finals; (b) every classification is
-over-determined by multiple quotes (e.g. Yang-Mills is both conditional AND
-its type is bare substitution).
+The package's own audit labels Riemann, Yang-Mills, P vs NP and BSD
+`CONDITIONAL` because they have premise binders. The statement audit also
+checks declaration kind and classifies BSD as `DEFINITION_ONLY`. Multiple
+quotations support each classification.
 
 ## 5. The smoking gun, stated precisely
 
 Tower.lean:11: `def declInv (n : Nat) : Prop := 0 < n + 1`. The theorems
 named hodge, bsd, navier_stokes, poincare_control and five Tower wrappers
 all equal Tower.universal over this invariant, proved from Nat.succ_pos.
-Substituting the definition, each proves `forall n : N, 0 < n + 1`. The
-package's own comment (Millennium.lean:337-341) claims this trivial invariant
+Each theorem takes an induction-step premise and its conclusion reduces to
+`forall n : N, 0 < n + 1`. The package's own comment (Millennium.lean:337-341)
+claims this trivial invariant
 was replaced with "mathematical content"; the replacement (Promote) is
 generic plumbing whose tower_closes proves whatever a tower declares - and
 the named theorems still consume the unchanged Tower.declInv.
@@ -98,15 +99,15 @@ the named theorems still consume the unchanged Tower.declInv.
 | src/statement_audit.py | Classification engine (three verdict classes) |
 | src/verdicts.py | Headline/tower/epistemic verdict records |
 | src/evidence.py | SHA-256 inventory of the package |
-| scripts/run_audit.py | Thin orchestrator -> data/audit_report.json |
-| tests/test_audit.py | 15 real-data assertions |
+| [Audit commands](../reference/commands.md) | Source and quotation checks with separate outputs and inputs |
+| [Test suite](../../tests/test_audit.py) | Assertions against retained evidence and working copy |
 | data/BUILD_RECEIPT.md | Lean reproduction receipt |
 | data/STATEMENT_EVIDENCE.md | Per-problem file:line gap analysis |
 
 ## 7. Deliberate limits
 
-- The package under audit is never modified; quotes anchor to the extracted
-  tree's exact bytes.
+- Quotes anchor to the retained archive's bytes. The [evidence guide](../reference/evidence-package.md)
+  identifies the tracked working copy used for current source checks.
 - The proprietary quantum layer is not evaluated (the package itself says it
   is unnecessary for verification - true, and central to the problem: there
   is nothing substantive to verify).

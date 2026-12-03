@@ -5,14 +5,15 @@ Maintained manuscript source with [configuration](config.yaml) and
 
 | Section | Contents |
 |---------|----------|
-| `00_abstract.md` | Verdict summary |
-| `01_introduction.md` | The claim, scope, fairness posture |
-| `02_methodology.md` | Artifacts, kernel reproduction, statement audit, self-verification |
-| `03_results.md` | Kernel findings, tower, per-problem verdicts, cross-cutting findings |
-| `04_conclusion.md` | Three generalizable lessons |
-| `05_reproducibility.md` | Commands to re-run the audit and the Lean reproduction |
-| `06_scope_and_related_work.md` | What the audit is and is not; related formalization efforts |
-| `07_epistemic_status.md` | What was run, what is unverified |
+| [Abstract](00_abstract.md) | Verdict summary |
+| [Introduction](01_introduction.md) | Claim, scope and fairness commitments |
+| [Methodology](02_methodology.md) | Artifacts, kernel reproduction, statement audit and verification |
+| [Results](03_results.md) | Kernel findings, tower and per-problem verdicts |
+| [Conclusion](04_conclusion.md) | Lessons for auditing formal proofs |
+| [Reproducibility](05_reproducibility.md) | Source checks, historical Lean receipt and publication routes |
+| [Scope and related work](06_scope_and_related_work.md) | Audit boundaries and related formalization efforts |
+| [Epistemic status](07_epistemic_status.md) | Completed checks and disclosed limits |
 
-The current build writes PDF and HTML in the repository's `output/`.
-Use the [publication record](../publication.md) for the version of record.
+Build the PDF and HTML in the detached render worktree. The
+[publication guide](../publication.md) links to the original report and its
+citation.

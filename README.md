@@ -11,11 +11,11 @@ Problems.
 
 **Verdict: the package resolves none of the six problems.** The published
 [build receipt](data/BUILD_RECEIPT.md) records a clean build, zero live `sorry`
-and zero project axioms for the reviewed archive. The theorem types
-are conditional implications carrying the open problems as unproved premises
-(Riemann, Yang-Mills, P vs NP), definitions of the open statements
-(Navier-Stokes, BSD), or true theorems about unrelated objects (Hodge: a list
-identity). The universalization tower proves only `0 < n + 1`.
+and zero project axioms for the reviewed archive. The Riemann and P vs NP
+theorems depend on unproved premises. The Yang-Mills theorem transfers
+positivity across an assumed equality of real numbers. The Navier-Stokes and
+BSD entries define propositions, and the Hodge theorem is a list identity.
+The universalization tower has conclusion `∀ n : ℕ, 0 < n + 1`.
 
 ## Repository layout
 
@@ -40,8 +40,10 @@ uv run --locked pytest
 
 ## Publication
 
-- **DOI:** [10.5281/zenodo.22243473](https://doi.org/10.5281/zenodo.22243473)
-  (concept: 10.5281/zenodo.22243472) — rendered PDF + complete evidence bundle
+- [Zenodo version 1.0.0](https://doi.org/10.5281/zenodo.22243473) contains the
+  original report and evidence for findings F01-F14.
+- The [maintained findings](docs/audit/00_INDEX.md) also include the rebuttal
+  pass (F15-F22).
 - **docxology site entry:** [danielarifriedman.com/papers/2026_MillenniumAudit](https://danielarifriedman.com/papers/2026_MillenniumAudit/)
 - Audited package: [10.5281/zenodo.22226553](https://doi.org/10.5281/zenodo.22226553)
 - Citation: see [docs/publication.md](docs/publication.md) · [CITATION.cff](CITATION.cff)
