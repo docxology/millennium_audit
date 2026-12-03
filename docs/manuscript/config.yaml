@@ -11,7 +11,7 @@ authors:
 publication:
   doi: "10.5281/zenodo.22243473"
   repository_url: "https://zenodo.org/records/22243473"
-  repository_label: "Zenodo record (audit report + evidence bundle)"
+  repository_label: "Original Zenodo report (F01-F14)"
 keywords:
   - "Lean 4"
   - "formal verification"

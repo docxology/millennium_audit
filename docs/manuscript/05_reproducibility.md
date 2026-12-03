@@ -10,22 +10,20 @@ uv run --locked python scripts/check_quotations.py
 uv run --locked pytest
 ```
 
-The historical Lean build and axiom-footprint receipt is recorded in
-`data/BUILD_RECEIPT.md` for the original archive and its pinned dependencies.
-The current working package has its own toolchain metadata. The repository
-reproduction guide documents both source verification and the pinned
-manuscript build.
+The [historical Lean build receipt](https://github.com/docxology/millennium_audit/blob/main/data/BUILD_RECEIPT.md)
+records the build and axiom footprints for the original archive and its pinned dependencies.
+The current working package has its own toolchain metadata. The
+[reproduction guide](https://github.com/docxology/millennium_audit/blob/main/docs/reproduce.md)
+documents source verification and the pinned manuscript build.
 
-Findings: one file each under docs/audit/F01-F22, indexed by docs/audit/
-00_INDEX.md, which also records the quotation-verification receipts (259/259
-original pass; 292/292 including the 2026-09-04 rebuttal pass) and the
-red-team refute-pass receipt.
+The [findings index](https://github.com/docxology/millennium_audit/blob/main/docs/audit/00_INDEX.md)
+records both quotation checks (259 matches in the original pass and 292
+including the 2026-09-04 rebuttal pass) and the review receipts.
 
 ## Published record
 
-DOI: 10.5281/zenodo.22243473 (concept DOI 10.5281/zenodo.22243472). The
-Zenodo deposit contains this manuscript's rendered PDF, all twenty-two finding
-files, the audit doctrine, the build receipt, the statement-evidence
-analysis, and both machine-readable reports. The docxology paper folder
-(github.com/docxology/docxology, papers/2026_MillenniumAudit) mirrors the
-rendered PDF and full text publicly.
+The [version 1.0.0 Zenodo deposit](https://doi.org/10.5281/zenodo.22243473)
+contains the original report and evidence for findings F01-F14. The
+[author site](https://danielarifriedman.com/papers/2026_MillenniumAudit/) also
+offers the original report. The maintained repository includes the later
+rebuttal findings F15-F22 and provides commands to render the current source.
