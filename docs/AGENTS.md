@@ -9,3 +9,5 @@
   follow the [pinned render procedure](reproduce.md).
 - Preserve the published ZIP and the tracked working copy under
   `package/MillenniumLean/`.
+- Use the [development guide](development/AGENTS.md) for backlog updates and
+  the [reference guide](reference/AGENTS.md) for audit commands and evidence scope.
