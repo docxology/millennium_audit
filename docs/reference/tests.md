@@ -1,11 +1,16 @@
 # Verification
 
-The native suite checks the working package and verifies the archived quotations.
+Run the locked test suite from the repository root.
 
     uv sync --locked
     uv run --locked pytest
 
-Coverage of the assertions: package integrity (files, toolchain pin), kernel
-hygiene (0 sorry, 0 axioms, 41 declarations), statement verdicts (all six
-problems classified, none resolved), the tower smoking gun (literal source
-lines), the machine-readable report, and alternate-output isolation.
+The suite checks package files and the toolchain pin, scans the tracked Lean
+source for sorry tokens and axiom headers, and counts declarations. It checks
+the six statement verdicts, the cited tower declarations, the recorded JSON,
+and alternate-output isolation. The quotation test exercises the checker on
+the published archive.
+
+The historical Lean compilation is documented in the
+[build receipt](../../data/BUILD_RECEIPT.md). See the
+[evidence package guide](evidence-package.md) for the inputs behind each check.
