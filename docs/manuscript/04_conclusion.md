@@ -1,10 +1,9 @@
 # Conclusion
 
-The MillenniumLean package is kernel-honest and mathematically empty with
-respect to its headline claim. Its build receipt is real - we reproduce it
-byte-for-byte - and irrelevant: the types the kernel certifies are
-tautologies, substitutions, list identities, faithful definitions of open
-problems, and implications whose premises are the prizes themselves.
+The build receipt confirms the kernel checks for the MillenniumLean archive.
+The accepted declarations include a tower invariant, elementary identities,
+definitions of propositions and conditional implications. The statement
+audit identifies the remaining proof obligations for each headline claim.
 
 Three lessons generalize beyond this package.
 
@@ -17,6 +16,5 @@ Three lessons generalize beyond this package.
 3. **Defining an open problem in a proof assistant is zero evidence.** The
    kernel will happily check the definition forever.
 
-The six remaining Clay Millennium Problems remain open. The honest
-formalization community says so; so does every type in this package, read
-closely.
+The audited archive leaves each of the six Clay problems unresolved. This
+conclusion follows from the archived theorem types.
