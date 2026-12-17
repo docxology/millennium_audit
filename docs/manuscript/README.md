@@ -1,7 +1,8 @@
 # manuscript/
 
 Maintained manuscript source with [configuration](config.yaml) and
-[bibliography](references.bib). Follow the [pinned render commands](../reproduce.md).
+[bibliography](references.bib). Follow the [pinned render commands](../reproduce.md#render-the-manuscript)
+with [Template at revision `87704fe`](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2).
 
 | Section | Contents |
 |---------|----------|

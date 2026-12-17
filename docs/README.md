@@ -8,6 +8,7 @@ Documentation hub for the Millennium_Audit project.
 | [Audit approach](approach/README.md) | How the audit was designed, executed and checked |
 | [Findings](audit/00_INDEX.md) | Itemized findings anchored to the published package |
 | [Manuscript](manuscript/README.md) | Ordered source, configuration and bibliography |
+| [Audit interfaces](api/README.md) | Commands, JSON report, local Python interfaces, and their limits |
 | [Reference](reference/README.md) | Commands, source checks, tests, and evidence package identities |
 | [Publication](publication.md) | Citation and published report |
 | [Development](development/README.md) | Source-review backlog and how to verify a change |

@@ -12,7 +12,7 @@ Twenty-two itemized findings, one file per finding, plus the index.
 | [`F05_navier_stokes.md`](F05_navier_stokes.md) | Def of the open problem - REFUTES |
 | [`F06_bsd.md`](F06_bsd.md) | Def of the conjecture - REFUTES |
 | [`F07_riemann.md`](F07_riemann.md) | Conditional on the open problem - REFUTES |
-| [`F08_pvsnp.md`](F08_pvsnp.md) | Premises restate the conjecture - REFUTES |
+| [`F08_pvsnp.md`](F08_pvsnp.md) | Lower-bound and bridge premises carry the unresolved argument - REFUTES |
 | [`F09_audit_py_category_error.md`](F09_audit_py_category_error.md) | Package's own audit misleads - CONFIRMED (misleading) |
 | [`F10_axiom_footprint_rhetoric.md`](F10_axiom_footprint_rhetoric.md) | Premises-as-axioms inference invalid - REFUTED (as argument) |
 | [`F11_poincare_control.md`](F11_poincare_control.md) | Tautological control validates nothing - SELF-DEFEATING |
@@ -28,8 +28,7 @@ Twenty-two itemized findings, one file per finding, plus the index.
 | [`F21_hilbert_polya_certificate_status.md`](F21_hilbert_polya_certificate_status.md) | `gftqc_corr` is the unproved Hilbert–Pólya binder - REFUTES |
 | [`F22_rebuttal_census_and_responsive_deposit.md`](F22_rebuttal_census_and_responsive_deposit.md) | Per-problem census + falsifiable checklist for a responsive deposit - REFUTES (as of pinned md5) |
 
-Every quotation is line-anchored; 259/259 verified byte-exact against the
-package (see 00_INDEX.md self-audit receipt). The rebuttal pass (F15-F22,
-2026-09-04) adds kernel exit-0 Lean probes and a md5 artifact-identity pin;
-its paper quotations are from the published Zenodo PDF text (00_INDEX.md
-rebuttal-pass receipt).
+The original package-quotation self-audit records 259 exact matches in the
+[findings index](00_INDEX.md#self-audit-receipt). The rebuttal pass records
+Lean probe results, an MD5 artifact identity for the deposit, and paper
+quotations from the published Zenodo PDF text.
