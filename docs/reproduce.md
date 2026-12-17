@@ -23,7 +23,8 @@ records the run against the original archive. [Evidence package](reference/evide
 
 ## Render the manuscript
 
-Install Pandoc and XeLaTeX with the packages listed in Template's run guide.
+Install Pandoc and XeLaTeX with the packages listed in the
+[Template run guide at the declared revision](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
 Create a detached render worktree under the pinned Template project tree.
 This keeps generated output and the published PDF in separate checkouts.
 
