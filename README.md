@@ -7,9 +7,10 @@ Problems.
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.22243473-blue)](https://doi.org/10.5281/zenodo.22243473)
 
-[Documentation](docs/README.md) · [Reproduce the audit](docs/reproduce.md) · [Manuscript source](docs/manuscript/README.md)
+[Documentation](docs/README.md) · [Audit interfaces](docs/api/README.md) · [Reproduce the audit](docs/reproduce.md) · [Manuscript source](docs/manuscript/README.md)
 
-**Verdict: the package resolves none of the six problems.** The published
+**Verdict for the reviewed archive: it resolves none of the six problems.**
+The published
 [build receipt](data/BUILD_RECEIPT.md) records a clean build, zero live `sorry`
 and zero project axioms for the reviewed archive. The Riemann and P vs NP
 theorems depend on unproved premises. The Yang-Mills theorem transfers
@@ -21,7 +22,7 @@ The universalization tower has conclusion `∀ n : ℕ, 0 < n + 1`.
 
 | Path | Contents |
 |------|----------|
-| `docs/audit/` | 22 itemized findings (F01-F22), each quote-anchored to the package |
+| `docs/audit/` | Original findings (F01-F14) and the later rebuttal pass (F15-F22), with their source and probe receipts |
 | `docs/approach/` | Audit doctrine and method |
 | `docs/manuscript/` | Maintained research manuscript |
 | `MillenniumLean_ClayProof_20260901.zip` | Published package bytes used by the quotation check |

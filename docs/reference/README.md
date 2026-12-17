@@ -6,6 +6,7 @@ the [reproduction guide](../reproduce.md).
 
 | Guide | Use it for |
 | --- | --- |
+| [API](../api/README.md) | JSON report fields, callable Python modules, and their limits |
 | [Commands](commands.md) | Run the source audit or check quotations and choose an output path |
 | [Evidence package](evidence-package.md) | Identify the published archive, tracked working copy, and historical build receipt |
 | [Source](source.md) | Locate the Python inventory, Lean source scanning, and statement classification |
