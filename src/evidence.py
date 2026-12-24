@@ -32,9 +32,10 @@ class EvidenceStore:
         inv = {}
         for name in self.file_names():
             text = self.read(name)
+            lines = 0 if not text else text.count("\n") + (0 if text.endswith("\n") else 1)
             inv[name] = {
                 "sha256": self._hashes[name],
-                "lines": text.count("\n"),
+                "lines": lines,
                 "bytes": len(text.encode()),
             }
         return inv

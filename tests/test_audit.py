@@ -2,16 +2,19 @@
 
 No mocks - every test reads the actual MillenniumLean package under audit.
 """
+import hashlib
 import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 HERE = Path(__file__).resolve().parent
 PKG = HERE.parent / "package" / "MillenniumLean"
+ARCHIVE = HERE.parent / "MillenniumLean_ClayProof_20260901.zip"
 sys.path.insert(0, str(HERE.parent / "src"))
 
 from evidence import EvidenceStore  # noqa: E402
@@ -163,3 +166,124 @@ def test_quotations_validate_against_the_published_archive():
     script = HERE.parent / "scripts" / "check_quotations.py"
     result = subprocess.run([sys.executable, str(script)], check=True, capture_output=True, text=True)
     assert "failures: 0" in result.stdout
+
+
+# ---------- regressions for the 2026-12-23 audit remediation ----------
+
+def test_missing_final_reports_not_found(mtext):
+    renamed = mtext.replace("hodge_kunneth", "hodge_kunneth_renamed")
+    verdicts = StatementAuditor(CLAY_STATEMENTS, sys.modules["lean_parser"]).audit(renamed)
+    hodge = next(v for v in verdicts if v.problem == "Hodge")
+    assert hodge.verdict == "NOT_FOUND"
+    assert hodge.theorem_kind is None
+    assert not hodge.resolves_official_statement
+
+
+def test_run_audit_reports_missing_final(tmp_path):
+    package = shutil.copytree(PKG, tmp_path / "input")
+    millennium = package / "Millennium.lean"
+    millennium.write_text(millennium.read_text().replace("hodge_kunneth", "hodge_kunneth_renamed"))
+    output = tmp_path / "missing-final.json"
+    script = HERE.parent / "scripts" / "run_audit.py"
+    subprocess.run(
+        [sys.executable, str(script), str(package), "--output", str(output)],
+        check=True,
+        capture_output=True,
+    )
+    audit = json.loads(output.read_text())
+    hodge = next(v for v in audit["verdicts"] if v["problem"] == "Hodge")
+    assert hodge["verdict"] == "NOT_FOUND"
+    assert hodge["kind"] is None
+    assert not hodge["resolves_clay"]
+
+
+def test_lean_scanner_handles_nested_comments_and_strings():
+    assert extract_sorries("/- outer\n  /- inner -/\n  sorry\n-/") == []
+    assert extract_sorries('def label := "sorry"') == []
+    assert extract_sorries("theorem t : True := by\n  sorry") == [(2, "sorry")]
+
+    text = (
+        "/-\naxiom ghost : True\n-/\n"
+        "namespace N\n"
+        "  axiom real : True\n"
+        "  theorem shown : True := by trivial\n"
+        "end N"
+    )
+    assert extract_axioms(text) == ["real"]
+    names = extract_declaration_names(text)
+    assert "real" in names
+    assert "shown" in names
+    assert "ghost" not in names
+
+
+def test_inventory_counts_logical_lines(tmp_path):
+    sample = tmp_path / "sample.txt"
+    sample.write_bytes(b"first\nlast")
+    inventory = EvidenceStore(tmp_path).inventory()["sample.txt"]
+    assert inventory["lines"] == 2
+    assert inventory["bytes"] == len(b"first\nlast")
+    assert inventory["sha256"] == hashlib.sha256(b"first\nlast").hexdigest()
+
+    sample.write_bytes(b"first\nlast\n")
+    assert EvidenceStore(tmp_path).inventory()["sample.txt"]["lines"] == 2
+    sample.write_bytes(b"")
+    assert EvidenceStore(tmp_path).inventory()["sample.txt"]["lines"] == 0
+
+
+def test_archive_lean_toolchain_inventory_reports_one_line(tmp_path):
+    with ZipFile(ARCHIVE) as archive:
+        data = archive.read("MillenniumLean/lean-toolchain")
+    assert not data.endswith(b"\n")
+    (tmp_path / "lean-toolchain").write_bytes(data)
+    assert EvidenceStore(tmp_path).inventory()["lean-toolchain"]["lines"] == 1
+
+
+def test_archive_report_records_toolchain_line_count(tmp_path):
+    with ZipFile(ARCHIVE) as archive:
+        archive.extractall(tmp_path)
+    output = tmp_path / "archive-audit-report.json"
+    script = HERE.parent / "scripts" / "run_audit.py"
+    subprocess.run(
+        [sys.executable, str(script), str(tmp_path / "MillenniumLean"), "--output", str(output)],
+        check=True,
+        capture_output=True,
+    )
+    report = json.loads(output.read_text())
+    assert report["inventory"]["lean-toolchain"]["lines"] == 1
+
+
+@pytest.mark.parametrize("mode", ("directory", "zip"))
+def test_quotation_gate_binds_quotes_to_cited_file(tmp_path, mode):
+    script = HERE.parent / "scripts" / "check_quotations.py"
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "finding.md").write_text("# Finding\n\nA.lean:3:\n\n> 3: Q\n")
+    package_dir = tmp_path / "pkg"
+    package_dir.mkdir()
+    archive = tmp_path / "pkg.zip"
+
+    def write_package(a_line3):
+        (package_dir / "A.lean").write_text(f"line one\nline two\n{a_line3}\n")
+        (package_dir / "B.lean").write_text("x\nline one\nQ\n")
+        with ZipFile(archive, "w") as zipped:
+            zipped.write(package_dir / "A.lean", "pkg/A.lean")
+            zipped.write(package_dir / "B.lean", "pkg/B.lean")
+        return package_dir if mode == "directory" else archive
+
+    source = write_package("zzz")
+    mismatch = subprocess.run(
+        [sys.executable, str(script), str(docs), str(source)],
+        capture_output=True,
+        text=True,
+    )
+    assert mismatch.returncode == 1
+    assert "failures: 1" in mismatch.stdout
+
+    source = write_package("Q")
+    match = subprocess.run(
+        [sys.executable, str(script), str(docs), str(source)],
+        capture_output=True,
+        text=True,
+    )
+    assert match.returncode == 0
+    assert "failures: 0" in match.stdout

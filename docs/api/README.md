@@ -18,11 +18,14 @@ returns 0, independent of the mathematical verdict. Argparse rejects an
 alternate input that targets the reference report. Read or parse errors
 can terminate either script.
 
-The quotation checker compares numbered excerpts against the stated line in
-any source member. It searches for sufficiently long bare excerpts without
-ellipses as substrings. This checks textual agreement for the recognized
-forms. Published file attribution and the separate paper quotations in the
-rebuttal pass are documented in the [findings index](../audit/00_INDEX.md).
+The quotation checker binds each quote block to the package source file named in
+its adjacent attribution (for example `Millennium.lean:205-211:` or
+`(README.md:121-124.)`). Numbered excerpts must match the stated line in that
+file; sufficiently long bare excerpts without ellipses must appear as
+substrings in it. A block with no recognized source attribution fails. This
+checks textual agreement for the recognized forms. Published file attribution
+and the separate paper quotations in the rebuttal pass are documented in the
+[findings index](../audit/00_INDEX.md).
 
 ## Report JSON
 
