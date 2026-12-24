@@ -72,7 +72,7 @@ Items and line positions originate in the 2026-11-10 source review. Checked item
     Success means the missing-report invocation failed, restoration succeeded, and the present-report invocation passed.
   - **Dependencies/constraints:** Treat `data/audit_report.json` as the required checked-in artifact already listed in the repository inventory; do not make this unit test rewrite it or depend on test execution order. Any deeper schema/freshness validation is a separate change.
 
-- [ ] **MA-004 — P2 — Restrict sorry detection to live Lean code**
+- [x] **MA-004 — P2 — Restrict sorry detection to live Lean code**
   - **Observable outcome:** The scanner continues to find an actual sorry tactic but ignores sorry text inside Lean string literals and nested block comments, consistent with its stated “live sorry tactic” contract.
   - **Evidence:** `src/lean_parser.py:19-48` tracks only a Boolean block-comment state and therefore closes at the first `-/`, without nested-comment depth or string-literal state. `src/lean_parser.py:51-58` then applies `\bsorry\b` to every remaining line, despite describing results as live tactics.
   - **Acceptance probe (run from the repository root):**
@@ -92,7 +92,7 @@ Items and line positions originate in the 2026-11-10 source review. Checked item
     ```
   - **Dependencies/constraints:** Preserve line-number reporting and the existing public return shape. Handle escapes in strings and nested comments without modifying package sources. Keep multi-line Lean declarations/commands in mind while extending the lexer; do not “fix” this by removing all keyword detection.
 
-- [ ] **MA-005 — P2 — Scan declarations and project axioms after comment stripping and with legal indentation**
+- [x] **MA-005 — P2 — Scan declarations and project axioms after comment stripping and with legal indentation**
   - **Observable outcome:** Indented declarations inside a namespace are counted, indented project axioms are reported, and declaration-looking text inside block comments is excluded from both inventories.
   - **Evidence:** `src/lean_parser.py:8-16` runs anchored regular expressions directly on the raw input; `^axiom` admits no indentation, and neither extractor calls the comment stripper defined at `src/lean_parser.py:19-48`. These results drive the printed kernel-hygiene totals at `scripts/run_audit.py:39-43` and the assertions at `tests/test_audit.py:60-67`.
   - **Acceptance probe (run from the repository root):**
@@ -113,7 +113,7 @@ Items and line positions originate in the 2026-11-10 source review. Checked item
     ```
   - **Dependencies/constraints:** Coordinate with MA-004 so both features share correct comment/string lexical handling. Preserve the frozen package's zero-project-axiom result and existing declaration count; changing that real-data count would require evidence in the package, not merely a parser preference.
 
-- [ ] **MA-006 — P2 — Bind each audited quotation to its intended package file**
+- [x] **MA-006 — P2 — Bind each audited quotation to its intended package file**
   - **Observable outcome:** A line-anchored quote passes only when its number and bytes match the designated source file; identical text at the same line in another package file can no longer rescue a bad citation. Existing valid quotations remain accepted.
   - **Evidence:** `scripts/check_quotations.py:21` discards paths after using basenames as dictionary keys, and `scripts/check_quotations.py:30-38` accepts a line-anchored quote when `any` source has matching text at that line. Bare quotes likewise use `any` at `scripts/check_quotations.py:39-42`. The Markdown filename is used only in failure reporting, not source selection. This is weaker than the repository's file-and-line citation doctrine at `AGENTS.md:5-7`.
   - **Acceptance probe (run from the repository root):** Add a temporary end-to-end fixture containing `A.lean` and `B.lean` and one finding whose quote is explicitly assigned to `A.lean`. Put the quoted bytes only at the cited line of `B.lean`, then invoke `python3 scripts/check_quotations.py "$tmp/docs" "$tmp/pkg"` and require exit status 1. Put the bytes at the cited line of `A.lean`, rerun the same CLI, and require status 0. Finally run `python3 scripts/check_quotations.py` against the real docs/package and require its reported failure count to remain zero.
@@ -135,7 +135,7 @@ Items and line positions originate in the 2026-11-10 source review. Checked item
     The collected node must expand to two independently named cases and both must pass. Then run the complete `python3 -m pytest tests/ -q` to account for the intentional collected-test-count change.
   - **Dependencies/constraints:** Use pytest's existing parameterization support; no new dependency is needed beyond MA-007. Keep the current module-scoped real-data verdict fixture and update the snapshot test-count wording at `README.md:9` and `README.md:27` if it changes.
 
-- [ ] **MA-009 — P3 — Report logical file lines accurately when the final newline is absent**
+- [x] **MA-009 — P3 — Report logical file lines accurately when the final newline is absent**
   - **Observable outcome:** Inventory metadata reports one line for a nonempty unterminated file, `n + 1` lines for `n` newline characters with trailing content, and zero for an empty file, while byte counts and SHA-256 values remain unchanged.
   - **Evidence:** `src/evidence.py:31-39` sets `"lines": text.count("\n")`; this is a newline count, not a logical line count, and undercounts whenever the last line lacks a newline. That metadata is exposed as line counts by `scripts/run_audit.py:34-37` and serialized into the report at `scripts/run_audit.py:63-80`.
   - **Acceptance probe (run from the repository root):**

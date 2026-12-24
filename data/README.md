@@ -9,6 +9,5 @@ real execution during the 2026-09-01 audit session.
 | `audit_facts.json` | Registry-backed measured facts (used by the template evidence registry to support manuscript numbers) |
 | `BUILD_RECEIPT.md` | Independent Lean kernel reproduction receipt (toolchain, mathlib pin, build/axiom output verbatim) |
 | `STATEMENT_EVIDENCE.md` | Per-problem file:line gap analysis |
-| `audit_run.log` | Console log of the audit orchestrator run |
 
 Regenerate `audit_report.json` with `python3 scripts/run_audit.py`.

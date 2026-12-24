@@ -6,50 +6,81 @@ import re
 
 
 def extract_declaration_names(lean_text: str) -> list:
-    """All declared theorem/def/axiom names in a Lean source string."""
-    names = re.findall(r"^(?:theorem|def|axiom|lemma|abbrev)\s+([A-Za-z_][A-Za-z0-9_']*)", lean_text, re.M)
+    """All live declared theorem/def/axiom names in a Lean source string."""
+    names = re.findall(
+        r"^[ \t]*(?:theorem|def|axiom|lemma|abbrev)\s+([A-Za-z_][A-Za-z0-9_']*)",
+        _strip_lean_comments(lean_text),
+        re.M,
+    )
     return names
 
 
 def extract_axioms(lean_text: str) -> list:
-    """Explicit `axiom` declarations (project axioms)."""
-    return re.findall(r"^axiom\s+([A-Za-z_][A-Za-z0-9_']*)", lean_text, re.M)
+    """Explicit live `axiom` declarations (project axioms)."""
+    return re.findall(
+        r"^[ \t]*axiom\s+([A-Za-z_][A-Za-z0-9_']*)",
+        _strip_lean_comments(lean_text),
+        re.M,
+    )
 
 
 def _strip_lean_comments(text: str) -> str:
-    """Remove /- ... -/ block comments and -- line comments, preserving line counts."""
-    out_lines = []
-    in_block = False
-    for line in text.splitlines():
-        res, i, in_blk = [], 0, in_block
-        while i < len(line):
-            if in_blk:
-                end = line.find("-/", i)
-                if end == -1:
-                    i = len(line)
-                else:
-                    in_blk = False
-                    i = end + 2
+    """Remove comments and string literals, preserving line structure."""
+    out = []
+    i, n = 0, len(text)
+    depth = 0
+    while i < n:
+        if depth:
+            if text.startswith("/-", i):
+                depth += 1
+                out.append("  ")
+                i += 2
+            elif text.startswith("-/", i):
+                depth -= 1
+                out.append("  ")
+                i += 2
             else:
-                b = line.find("/-", i)
-                l = line.find("--", i)
-                if b == -1 and l == -1:
-                    res.append(line[i:])
-                    i = len(line)
-                elif b != -1 and (l == -1 or b < l):
-                    res.append(line[i:b])
-                    i = b + 2
-                    in_blk = True
+                out.append("\n" if text[i] == "\n" else " ")
+                i += 1
+            continue
+        if text.startswith("/-", i):
+            depth = 1
+            out.append("  ")
+            i += 2
+        elif text.startswith("--", i):
+            end = text.find("\n", i)
+            if end == -1:
+                out.append(" " * (n - i))
+                i = n
+            else:
+                out.append(" " * (end - i))
+                i = end
+        elif text[i] == '"':
+            out.append(" ")
+            i += 1
+            while i < n:
+                ch = text[i]
+                if ch == "\\" and i + 1 < n:
+                    if text[i + 1] == "\n":
+                        out.append("\n")
+                    else:
+                        out.append("  ")
+                    i += 2
+                elif ch == '"':
+                    out.append(" ")
+                    i += 1
+                    break
                 else:
-                    res.append(line[i:l])
-                    i = len(line)
-        out_lines.append("".join(res))
-        in_block = in_blk
-    return "\n".join(out_lines)
+                    out.append("\n" if ch == "\n" else " ")
+                    i += 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
 
 
 def extract_sorries(lean_text: str) -> list:
-    """Lines containing a live sorry tactic (comments stripped first)."""
+    """Lines containing a live sorry tactic (comments and strings stripped first)."""
     stripped = _strip_lean_comments(lean_text)
     out = []
     for i, line in enumerate(stripped.splitlines(), 1):
@@ -66,7 +97,7 @@ def parse_declaration_binder_names(lean_text: str, decl_name: str):
     """
     m = re.search(r"(theorem|def)\s+" + re.escape(decl_name) + r"\b", lean_text)
     if not m:
-        return None, [], []
+        return None, [], {"premises": [], "data": []}
     kind = m.group(1)
     i = m.end()
     depth = 0

@@ -49,7 +49,7 @@ gftqc_np_complete gftqc_size gftqc_hlb gftqc_bridge -- hlb, bridge (proved)
    `ComplexityModel` and `P_neq_NP` do exist there; what is missing is precisely the instantiation
    data (`StandardComplexityModel`, the `gftqc_*` terms).
 2. **Known-type impossibility (Hodge).** The one consumed theorem whose shipped type is fixed is
-   `hodge_kunneth`:
+   `hodge_kunneth` (Millennium.lean:45):
 
 > 45: theorem hodge_kunneth : conv [1,1,1,1] [1,1,1] = [1,2,3,3,2,1] := by decide
 
