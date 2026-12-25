@@ -12,9 +12,12 @@ class EvidenceStore:
         if not self.pkg_dir.is_dir():
             raise FileNotFoundError(f"package dir missing: {self.pkg_dir}")
         self._hashes = {}
+        self._sizes = {}
         for f in sorted(self.pkg_dir.glob("*")):
             if f.is_file():
-                self._hashes[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()
+                raw = f.read_bytes()
+                self._hashes[f.name] = hashlib.sha256(raw).hexdigest()
+                self._sizes[f.name] = len(raw)
 
     def file_names(self):
         return sorted(self._hashes)
@@ -36,6 +39,6 @@ class EvidenceStore:
             inv[name] = {
                 "sha256": self._hashes[name],
                 "lines": lines,
-                "bytes": len(text.encode()),
+                "bytes": self._sizes[name],
             }
         return inv

@@ -69,7 +69,7 @@ def test_no_project_axioms(mtext, ttext):
 
 def test_declaration_counts(mtext, ttext):
     decls = extract_declaration_names(mtext) + extract_declaration_names(ttext)
-    assert len(decls) == 41
+    assert len(decls) == 47
 
 
 # ---------- statement-level verdicts (the substance of the audit) ----------
@@ -287,3 +287,43 @@ def test_quotation_gate_binds_quotes_to_cited_file(tmp_path, mode):
     )
     assert match.returncode == 0
     assert "failures: 0" in match.stdout
+
+
+# ---------- regressions for the 2026-12-24 audit remediation ----------
+
+def test_modifier_prefixed_declarations_and_axioms():
+    text = (
+        "private theorem hidden : True := by trivial\n"
+        "noncomputable def computed : Nat := 0\n"
+        "@[simp] protected theorem guarded : True := by trivial\n"
+        "private axiom secret : True\n"
+    )
+    assert extract_declaration_names(text) == ["hidden", "computed", "guarded", "secret"]
+    assert extract_axioms(text) == ["secret"]
+
+
+def test_inventory_reports_raw_bytes_for_crlf(tmp_path):
+    raw = b"first\r\nsecond\r\n"
+    (tmp_path / "crlf.txt").write_bytes(raw)
+    item = EvidenceStore(tmp_path).inventory()["crlf.txt"]
+    assert item["lines"] == 2
+    assert item["bytes"] == len(raw)
+    assert item["sha256"] == hashlib.sha256(raw).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    (
+        "/- theorem hodge_kunneth (h : True) : False := by trivial -/\n",
+        'def label := "theorem hodge_kunneth (h : True) : False := by sorry"\n',
+    ),
+)
+def test_binder_parser_ignores_commented_and_string_declarations(mtext, prefix):
+    shadowed = prefix + mtext
+    hodge = next(
+        v
+        for v in StatementAuditor(CLAY_STATEMENTS, sys.modules["lean_parser"]).audit(shadowed)
+        if v.problem == "Hodge"
+    )
+    assert hodge.verdict == "OFF_TOPIC_THEOREM"
+    assert hodge.explicit_premises == []
