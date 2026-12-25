@@ -10,4 +10,9 @@ real execution during the 2026-09-01 audit session.
 | `BUILD_RECEIPT.md` | Independent Lean kernel reproduction receipt (toolchain, mathlib pin, build/axiom output verbatim) |
 | `STATEMENT_EVIDENCE.md` | Per-problem file:line gap analysis |
 
-Regenerate `audit_report.json` with `python3 scripts/run_audit.py`.
+The checked-in `audit_report.json` records the original published archive. Write
+a fresh report to a separate path so the recorded report is preserved:
+
+```sh
+python3 scripts/run_audit.py --output output/current-audit-report.json
+```

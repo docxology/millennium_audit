@@ -4,11 +4,16 @@ Real text parsing of the package under audit - no mocks.
 """
 import re
 
+_DECL_MODIFIERS = (
+    r"(?:(?:private|protected|noncomputable|unsafe|partial|nonrec)\s+|@\[[^\]]*\]\s*)*"
+)
+
 
 def extract_declaration_names(lean_text: str) -> list:
     """All live declared theorem/def/axiom names in a Lean source string."""
     names = re.findall(
-        r"^[ \t]*(?:theorem|def|axiom|lemma|abbrev)\s+([A-Za-z_][A-Za-z0-9_']*)",
+        r"^[ \t]*" + _DECL_MODIFIERS
+        + r"(?:theorem|def|axiom|lemma|abbrev)\s+([A-Za-z_][A-Za-z0-9_']*)",
         _strip_lean_comments(lean_text),
         re.M,
     )
@@ -18,7 +23,7 @@ def extract_declaration_names(lean_text: str) -> list:
 def extract_axioms(lean_text: str) -> list:
     """Explicit live `axiom` declarations (project axioms)."""
     return re.findall(
-        r"^[ \t]*axiom\s+([A-Za-z_][A-Za-z0-9_']*)",
+        r"^[ \t]*" + _DECL_MODIFIERS + r"axiom\s+([A-Za-z_][A-Za-z0-9_']*)",
         _strip_lean_comments(lean_text),
         re.M,
     )
@@ -95,23 +100,24 @@ def parse_declaration_binder_names(lean_text: str, decl_name: str):
     Mirrors audit.py's balanced-paren logic but records all binder names and
     classifies premise vs data using the same heuristic as audit.py.
     """
-    m = re.search(r"(theorem|def)\s+" + re.escape(decl_name) + r"\b", lean_text)
+    stripped = _strip_lean_comments(lean_text)
+    m = re.search(r"(theorem|def)\s+" + re.escape(decl_name) + r"\b", stripped)
     if not m:
         return None, [], {"premises": [], "data": []}
     kind = m.group(1)
     i = m.end()
     depth = 0
     j = i
-    while j < len(lean_text) - 1:
-        c = lean_text[j]
+    while j < len(stripped) - 1:
+        c = stripped[j]
         if c in "([{":
             depth += 1
         elif c in ")]}":
             depth -= 1
-        elif depth == 0 and lean_text[j:j+2] == ":=":
+        elif depth == 0 and stripped[j:j+2] == ":=":
             break
         j += 1
-    sig = lean_text[i:j]
+    sig = stripped[i:j]
 
     # top-level parenthesized binder groups
     groups, d, start = [], 0, None

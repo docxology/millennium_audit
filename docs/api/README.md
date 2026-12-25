@@ -34,8 +34,8 @@ example of the format written by `run_audit.py`.
 
 | Field | Value |
 | --- | --- |
-| `inventory` | Object keyed by package filename with `sha256`, `lines`, and `bytes` per file. The hash uses file bytes. Counts are derived from decoded file text, with `lines` counting newline characters. |
-| `declarations`, `project_axioms`, `sorries` | Text-scan declaration count, explicit axiom names, and count of lines containing a `sorry` token across the two Lean sources. |
+| `inventory` | Object keyed by package filename with `sha256`, `lines`, and `bytes` per file. The hash and `bytes` value use the raw file bytes. `lines` counts logical lines in the decoded file text (empty files count 0; an unterminated final line counts 1). |
+| `declarations`, `project_axioms`, `sorries` | Text-scan declaration count (including legal modifier- and attribute-prefixed declarations), explicit axiom names, and count of lines containing a `sorry` token across the two Lean sources. |
 | `verdicts` | Ordered records with `problem`, `claimed_theorem`, `kind`, `premises`, `verdict`, and `resolves_clay`. `kind` is the source declaration kind and `premises` lists recognized premise binder names. |
 | `headline` | The audit's maintained headline from `VERDICTS`. Interpret it against the reviewed material. |
 
@@ -53,8 +53,8 @@ the package's named claims and the headline is retained prose.
 | [`clay_statements.py`](../../src/clay_statements.py), [`verdicts.py`](../../src/verdicts.py) | `ClayStatement` and `CLAY_STATEMENTS` are maintained summaries and reviewed gaps. `VERDICTS`, `TOWER_INV_QUOTE`, and `TOWER_UNIVERSAL_QUOTE` are maintained audit text and excerpts. |
 
 The parser uses text patterns and binder-name heuristics. It expects the
-named declarations for the census. In the current implementation, a missing
-named declaration can interrupt the report with a `TypeError` before the
-classifier emits a verdict. Use the [historical Lean build receipt](../../data/BUILD_RECEIPT.md)
+named declarations for the census. A missing named declaration is reported as
+`NOT_FOUND` with `kind: null` and `found: false` rather than interrupting the
+report. Use the [historical Lean build receipt](../../data/BUILD_RECEIPT.md)
 for kernel execution evidence and the [per-problem findings](../audit/00_INDEX.md)
 for the statement-level argument about the reviewed archive.

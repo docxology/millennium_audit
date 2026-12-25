@@ -1,6 +1,10 @@
 # Per-Problem Statement Evidence (file:line anchored)
 
-All line numbers verified against package/MillenniumLean/ in this session.
+All line numbers below are anchored to the published archive
+(`MillenniumLean_ClayProof_20260901.zip`, member `MillenniumLean/`). The
+tracked working copy under `package/MillenniumLean/` adds three lines of
+module/section headers to each Lean file, so its corresponding declarations
+appear three lines later.
 
 ## 1. Riemann Hypothesis
 - Claimed: `Millennium.riemannHypothesis_of_selfAdjoint_correspondence` (Millennium.lean:70-79)
