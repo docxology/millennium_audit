@@ -4,7 +4,7 @@
   "name": "millennium_audit",
   "description": "Forensic audit of the MillenniumLean package (AIX Global, Zenodo 10.5281/zenodo.22226553) \u2014 a Lean 4 package claiming kernel-checked proofs of the six remaining Clay Millennium Problems.",
   "version": "1.0.0",
-  "license": "https://spdx.org/licenses/Apache-2.0",
+  "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/docxology/millennium_audit",
   "author": [
     {
