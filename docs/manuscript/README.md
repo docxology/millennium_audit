@@ -18,3 +18,9 @@ with [Template at revision `87704fe`](https://github.com/docxology/template/tree
 Build the PDF and HTML in the detached render worktree. The
 [publication guide](../publication.md) links to the original report and its
 citation.
+
+## Repository-standard render path
+
+`docs/manuscript/config.yaml` lists the canonical ordered section `files` for the docxology public-repository standard. Validate and render an offline Markdown/HTML edition with `python scripts/render_manuscript.py --root . --validate-only` and `python scripts/render_manuscript.py --root . --formats md,html`; rendered output and `render_manifest.json` go to `output/manuscript/` and are regenerable.
+The token-free sections listed in `docs/manuscript/config.yaml` render offline with `python scripts/render_manuscript.py --root . --formats md,html`; full PDF/HTML reproduction from the Zenodo archive is documented in `docs/reproduce.md`.
+

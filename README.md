@@ -51,3 +51,7 @@ uv run --locked pytest
 
 The [reproduction guide](docs/reproduce.md) covers source selection, the
 Lean build receipt and clean Template rendering.
+
+## License and citation
+
+The audit is released under the MIT license (see [LICENSE](LICENSE)); cite it using [CITATION.cff](CITATION.cff). Run the local audit tests with `python -m pytest -q`; exact commands and expected evidence are recorded in [docs/verification.md](docs/verification.md).
