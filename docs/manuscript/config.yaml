@@ -1,7 +1,7 @@
 paper:
   title: "Forensic Audit of the MillenniumLean Clay-Proof Package (AIX Global)"
   subtitle: "Do six Lean theorems resolve the six remaining Clay Millennium Problems? No."
-  version: "1.0"
+  version: "1.0.0"
 authors:
   - name: "Daniel Ari Friedman"
     orcid: "0000-0001-6232-9096"
@@ -28,3 +28,16 @@ render:
     slides: false
     docx: false
     epub: false
+
+# Canonical ordered section list for the docxology public-repository standard
+# and scripts/render_manuscript.py.
+files:
+  - "00_abstract.md"
+  - "01_introduction.md"
+  - "02_methodology.md"
+  - "03_results.md"
+  - "04_conclusion.md"
+  - "05_reproducibility.md"
+  - "06_scope_and_related_work.md"
+  - "07_epistemic_status.md"
+  - "99_references.md"
