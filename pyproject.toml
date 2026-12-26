@@ -1,9 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "millennium-audit"
 version = "1.0.0"
 description = "Forensic audit of the MillenniumLean Clay-proof package (AIX Global)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []
+authors = [
+    { name = "Daniel Ari Friedman", email = "daniel@activeinference.institute" },
+]
+
+[project.urls]
+Repository = "https://github.com/docxology/millennium_audit"
+Issues = "https://github.com/docxology/millennium_audit/issues"
+Documentation = "https://github.com/docxology/millennium_audit/tree/main/docs"
+Paper = "https://doi.org/10.5281/zenodo.22243473"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["clay_statements", "evidence", "lean_parser", "statement_audit", "verdicts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
