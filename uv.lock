@@ -23,7 +23,7 @@ wheels = [
 [[package]]
 name = "millennium-audit"
 version = "1.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 
 [package.dev-dependencies]
 dev = [
