@@ -27,6 +27,15 @@ checks textual agreement for the recognized forms. Published file attribution
 and the separate paper quotations in the rebuttal pass are documented in the
 [findings index](../audit/00_INDEX.md).
 
+## Declaration inventory
+
+Run [`scripts/refresh_declaration_facts.py`](../../scripts/refresh_declaration_facts.py)
+to check the [facts registry](../../data/audit_facts.json) against the archived
+sources. It exits 0 when the counts agree and 1 for a stale registry. With
+`--write` it refreshes current counts atomically, keeping the dated session
+measurement separate. A mismatch with the recorded source hashes or the
+report total stops the refresh before it writes. See the [data guide](../../data/README.md).
+
 ## Report JSON
 
 The [recorded report](../../data/audit_report.json) provides a concrete

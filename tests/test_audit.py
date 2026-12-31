@@ -4,6 +4,7 @@ No mocks - every test reads the actual MillenniumLean package under audit.
 """
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -17,7 +18,7 @@ PKG = HERE.parent / "package" / "MillenniumLean"
 ARCHIVE = HERE.parent / "MillenniumLean_ClayProof_20260901.zip"
 sys.path.insert(0, str(HERE.parent / "src"))
 
-from evidence import EvidenceStore  # noqa: E402
+from evidence import EvidenceStore, refresh_declaration_facts  # noqa: E402
 from lean_parser import (
     extract_declaration_names, extract_axioms, extract_sorries,
     parse_declaration_binder_names,
@@ -67,9 +68,116 @@ def test_no_project_axioms(mtext, ttext):
     assert extract_axioms(ttext) == []
 
 
+def _number_claims(manuscript):
+    # The locked test environment has no YAML dependency. Read the flat
+    # claim mappings without relying on their indentation or field order.
+    text = (manuscript / "claim_ledger.yaml").read_text(encoding="utf-8")
+    claims = {}
+    for block in re.split(r"(?m)^[ \t]*-[ \t]+", text)[1:]:
+        fields = {}
+        for line in block.splitlines():
+            key, sep, value = line.strip().partition(":")
+            if sep and key in {"claim_id", "kind", "value", "artifact_path"}:
+                assert key not in fields, f"Duplicate claim field {key}"
+                fields[key] = value.partition("#")[0].strip().strip("'\"")
+        ident = fields["claim_id"]
+        assert ident not in claims, f"Duplicate claim {ident}"
+        claims[ident] = fields
+    return claims
+
+
 def test_declaration_counts(mtext, ttext):
-    decls = extract_declaration_names(mtext) + extract_declaration_names(ttext)
-    assert len(decls) == 47
+    root = HERE.parent
+    report = json.loads((root / "data/audit_report.json").read_text(encoding="utf-8"))
+    facts = json.loads((root / "data/audit_facts.json").read_text(encoding="utf-8"))
+    inventory = facts["package_inventory"]
+    counts = {}
+    with ZipFile(ARCHIVE) as archive:
+        for name, working_text in (("Millennium.lean", mtext), ("Tower.lean", ttext)):
+            archived = archive.read("MillenniumLean/" + name)
+            assert hashlib.sha256(archived).hexdigest() == report["inventory"][name]["sha256"]
+            names = extract_declaration_names(archived.decode("utf-8"))
+            assert extract_declaration_names(working_text) == names
+            counts[name] = len(names)
+    assert counts == inventory["declaration_counts_by_file"] == {"Millennium.lean": 38, "Tower.lean": 9}
+    total = sum(counts.values())
+    assert total == inventory["declaration_count"] == report["declarations"] == 47
+    assert refresh_declaration_facts(root)
+
+    manuscript = root / "docs/manuscript"
+    methodology = (manuscript / "02_methodology.md").read_text(encoding="utf-8")
+    claims = _number_claims(manuscript)
+    expected = {"total-lean-declarations": total}
+    for name, count in counts.items():
+        line = next(line for line in methodology.splitlines() if f"`{name}` (" in line)
+        assert f"recognizes {count} declarations" in line
+        assert f"({report['inventory'][name]['lines']} lines)" in line
+        expected[name.lower().replace(".", "-") + "-declarations"] = count
+    assert f"recognizes {total} declarations across" in " ".join(methodology.split())
+    for claim_id, count in expected.items():
+        claim = claims[claim_id]
+        assert claim["kind"] == "number"
+        assert int(claim["value"]) == count
+        assert claim["artifact_path"] == "data/audit_facts.json"
+
+
+def test_original_session_count_uses_the_original_header_pattern():
+    facts = json.loads((HERE.parent / "data/audit_facts.json").read_text(encoding="utf-8"))
+    session = facts["historical_declaration_scan"]
+    assert session["date"] == "2026-09-01"
+    assert "9ef5145" in session["counting_rule"]
+    # The September session scanned only unmodified declaration headers.
+    header = re.compile(r"^(?:theorem|def|axiom|lemma|abbrev)\s+[A-Za-z_][A-Za-z0-9_']*", re.M)
+    with ZipFile(ARCHIVE) as archive:
+        original = {
+            name: len(header.findall(archive.read("MillenniumLean/" + name).decode("utf-8")))
+            for name in ("Millennium.lean", "Tower.lean")
+        }
+    assert original == session["declaration_counts_by_file"] == {"Millennium.lean": 32, "Tower.lean": 9}
+    assert session["declaration_count"] == sum(original.values()) == 41
+
+
+def test_declaration_refresh_preserves_session_and_checks_input_identity(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    shutil.copyfile(ARCHIVE, tmp_path / ARCHIVE.name)
+    shutil.copyfile(HERE.parent / "data/audit_report.json", data / "audit_report.json")
+    path = data / "audit_facts.json"
+    expected = (HERE.parent / "data/audit_facts.json").read_text(encoding="utf-8")
+    previous = json.loads(expected)
+    history = previous.pop("historical_declaration_scan")
+    inventory = previous["package_inventory"]
+    inventory.pop("declaration_counts_by_file")
+    inventory["declaration_count"] = history["declaration_count"]
+    path.write_text(json.dumps(previous), encoding="utf-8")
+    before = path.read_bytes()
+    assert not refresh_declaration_facts(tmp_path)
+    assert path.read_bytes() == before
+    assert refresh_declaration_facts(tmp_path, write=True)
+    assert path.read_text(encoding="utf-8") == expected
+    assert refresh_declaration_facts(tmp_path)
+
+    stale = json.loads(expected)
+    stale["package_inventory"]["declaration_count"] = history["declaration_count"]
+    path.write_text(json.dumps(stale), encoding="utf-8")
+    assert not refresh_declaration_facts(tmp_path)
+    assert refresh_declaration_facts(tmp_path, write=True)
+    assert path.read_text(encoding="utf-8") == expected
+
+    altered = json.loads(expected)
+    altered["historical_declaration_scan"]["declaration_count"] += 1
+    path.write_text(json.dumps(altered), encoding="utf-8")
+    with pytest.raises(ValueError, match="September scan"):
+        refresh_declaration_facts(tmp_path, write=True)
+    assert json.loads(path.read_text(encoding="utf-8")) == altered
+
+    path.write_text(expected, encoding="utf-8")
+    with ZipFile(ARCHIVE) as source, ZipFile(tmp_path / ARCHIVE.name, "w") as changed:
+        member = "MillenniumLean/Millennium.lean"
+        changed.writestr(member, source.read(member) + b"\n")
+    with pytest.raises(ValueError, match="Millennium.lean"):
+        refresh_declaration_facts(tmp_path, write=True)
+    assert path.read_text(encoding="utf-8") == expected
 
 
 # ---------- statement-level verdicts (the substance of the audit) ----------

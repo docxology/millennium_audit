@@ -54,8 +54,13 @@ failure-and-fix is disclosed in docs/audit/00_INDEX.md.
 
 ## Line-by-line verification of the package (whole-file)
 
-- `Millennium.lean` (404 lines): read verbatim. The source parser recognizes 32 declarations.
-- `Tower.lean` (30 lines): read verbatim. The source parser recognizes 9 declarations.
+The current source parser recognizes 47 declarations across the two archived
+files. This count includes one private theorem and five noncomputable
+definitions that the original scan omitted. The line counts below refer to
+the archive.
+
+- We read `Millennium.lean` (404 lines) verbatim. The parser recognizes 38 declarations.
+- We read `Tower.lean` (30 lines) verbatim. The parser recognizes 9 declarations.
 - audit.py (69 lines): executed; parsing logic reviewed line-by-line.
 - PROOF_CERTIFICATE.md (105 lines), WHY_THIS_IS_PROOF.md (70 lines),
   README.md (167 lines): read verbatim; every checkable claim traced to a
