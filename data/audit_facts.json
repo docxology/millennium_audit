@@ -1,14 +1,18 @@
 {
   "schema": "millennium-audit-facts-v1",
-  "description": "Measured facts from the Millennium_Audit session (2026-09-01). Every value here was directly measured or executed in-session; see data/BUILD_RECEIPT.md, data/audit_report.json, and docs/audit/00_INDEX.md for provenance.",
+  "description": "Session measurements from 2026-09-01. The archived declaration inventory follows src/lean_parser.py and includes modifier-prefixed headers. The original count and rule are in historical_declaration_scan. See data/BUILD_RECEIPT.md, data/audit_report.json and docs/audit/00_INDEX.md.",
   "package_inventory": {
     "package_file_count": 11,
     "package_bytes_total": 50708,
     "millennium_lean_lines": 404,
     "tower_lean_lines": 30,
-    "declaration_count": 41,
+    "declaration_count": 47,
     "live_sorry_count": 0,
-    "project_axiom_count": 0
+    "project_axiom_count": 0,
+    "declaration_counts_by_file": {
+      "Millennium.lean": 38,
+      "Tower.lean": 9
+    }
   },
   "lean_reproduction": {
     "toolchain": "leanprover/lean4:v4.34.0-rc1",
@@ -49,5 +53,14 @@
     "concept_doi": "10.5281/zenodo.22243472",
     "deposition_files": 21,
     "published": "2026-09-01"
+  },
+  "historical_declaration_scan": {
+    "date": "2026-09-01",
+    "counting_rule": "Column-one theorem, def, axiom, lemma and abbrev headers without modifiers (9ef5145).",
+    "declaration_count": 41,
+    "declaration_counts_by_file": {
+      "Millennium.lean": 32,
+      "Tower.lean": 9
+    }
   }
 }

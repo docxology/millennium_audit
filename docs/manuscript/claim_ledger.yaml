@@ -6,11 +6,16 @@ claims:
     source: "Measured with scripts/check_quotations.py against the published archive and the findings, including the rebuttal pass."
   - claim_id: millennium-lean-declarations
     kind: number
-    value: 32
-    artifact_path: MillenniumLean_ClayProof_20260901.zip
-    source: "Count of recognized declarations in the archive member MillenniumLean/Millennium.lean."
+    value: 38
+    artifact_path: data/audit_facts.json
+    source: "The current parser counts headers in MillenniumLean/Millennium.lean in the original ZIP, including modifier-prefixed declarations."
   - claim_id: tower-lean-declarations
     kind: number
     value: 9
-    artifact_path: MillenniumLean_ClayProof_20260901.zip
-    source: "Count of recognized declarations in the archive member MillenniumLean/Tower.lean."
+    artifact_path: data/audit_facts.json
+    source: "The current parser counts headers in MillenniumLean/Tower.lean in the original ZIP."
+  - claim_id: total-lean-declarations
+    kind: number
+    value: 47
+    artifact_path: data/audit_facts.json
+    source: "The package_inventory.declaration_count total across both archived files agrees with data/audit_report.json."

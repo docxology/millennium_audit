@@ -133,6 +133,15 @@ in-session receipt and the package SHA-256 pins rather than a git baseline.
 Post-correction gate: 259/259 quotes byte-exact (re-run via the committed
 script), 15/15 tests pass.
 
+## Declaration counts in the September receipts
+
+The September scans recorded 41 declarations. The current parser counts
+38 in `Millennium.lean` and 9 in `Tower.lean`, for 47 across the same two
+archived files. It includes one private theorem and five noncomputable
+definitions in `Millennium.lean`. The [facts registry](../../data/audit_facts.json)
+keeps the original rule and count separate from the [current inventory](../manuscript/02_methodology.md).
+The dated receipts below retain the measurements recorded at the time.
+
 ## Rebuttal-pass receipt (2026-09-04, F15-F22)
 
 Trigger: the authors' LinkedIn rebuttal (D. Ovseyenko, 2026-09-04) states the audit attributed the
@@ -146,7 +155,7 @@ Probes run this session (all in-session, receipts inside the finding files):
   the published archive examined in that pass. The compared zip members were
   byte-identical to the copy used in that session (SHA-256, 7 files).
 - **Identifier census:** `gftqc`, `_final`, `StandardComplexityModel` — 0 occurrences in the
-  package (all .lean and .md); full declaration census 41 declarations, none named `*_final`/
+  package (all .lean and .md); the September scan counted 41 declarations, none named `*_final`/
   `gftqc_*`; the only `Official*` is the field `OfficialTarget` (Millennium.lean:360).
 - **Lean probes (lake env lean, Lean 4.34.0-rc1, pinned mathlib, exit 0):** (1) junk
   ComplexityModel yields a closed zero-axiom `P_neq_NP` (F18); (2) named certificates consumed by

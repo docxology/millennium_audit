@@ -15,6 +15,9 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Align the methodology, claim ledger and facts registry with the 47
+  declarations counted in the published archive. Preserve the September
+  scan of 41 separately and add an inventory check and refresh command.
 - Aligned the `CITATION.cff` version on package version 1.0.0 and documented
   the paper edition (`1.0.0`) consistently in the manuscript configuration.
 
